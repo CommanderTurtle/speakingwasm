@@ -1,0 +1,24 @@
+{
+  "name": "speakingwasm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "build": "bun scripts/build.mjs",
+    "models": "bun scripts/models.mjs",
+    "start": "bun scripts/serve.mjs",
+    "lint": "oxlint src demo scripts"
+  },
+  "dependencies": {
+    "@echogarden/espeak-ng-emscripten": "0.3.5",
+    "@ffmpeg/core": "0.12.10",
+    "@ffmpeg/ffmpeg": "0.12.15",
+    "mediabunny": "1.65.2",
+    "onnxruntime-web": "1.30.0",
+    "parakeet.js": "1.4.4"
+  },
+  "devDependencies": {
+    "oxlint": "1.86.0"
+  }
+}

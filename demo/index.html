@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>speakingwasm</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"
+        ><span class="mark" aria-hidden="true">≋</span> speakingwasm</a
+      ><span class="local"><i></i> on device</span
+      ><button id="clear-cache" class="quiet">Clear downloads</button>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <p class="eyebrow">SPEECH / TEXT / TOOLS</p>
+          <h1>A space for your voice.</h1>
+          <p class="muted">Local models. One at a time.</p>
+        </div>
+        <div class="ambient" aria-hidden="true">
+          <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b
+          ><b></b><b></b><b></b>
+        </div>
+      </div>
+      <nav class="modes" aria-label="Studio mode">
+        <button data-mode="speak" aria-pressed="true">
+          01 <strong>Speak</strong><span>Text → audio</span></button
+        ><button data-mode="listen" aria-pressed="false">
+          02 <strong>Listen</strong><span>Audio → text</span></button
+        ><button data-mode="translate" aria-pressed="false">
+          03 <strong>Translate request</strong><span>Text → tool call</span>
+        </button>
+      </nav>
+      <section id="speak" class="studio">
+        <aside>
+          <h2>Voice</h2>
+          <label
+            >Model<select id="tts-model">
+              <option value="paradee">Paradee 1.3 · 8M</option>
+              <option value="kokoro">Kokoro · full 82M</option>
+            </select></label
+          >
+          <p class="hint" id="tts-size">INT8 · 8.5 MB · embedded voices</p>
+          <label>Voice<select id="voice"></select></label
+          ><label
+            >Input<select id="input-mode">
+              <option value="text">Text</option>
+              <option value="phonemes">Model phonemes</option>
+            </select></label
+          >
+          <p id="phoneme-hint" class="hint">
+            Voice language determines pronunciation.
+          </p>
+          <label class="range-label"
+            >Speed <output id="speed-value">1.00×</output
+            ><input
+              id="speed"
+              type="range"
+              min="0.5"
+              max="2"
+              step="0.05"
+              value="1"
+          /></label>
+          <p class="hint">
+            Only the selected model and voice load when you press Speak.
+          </p>
+        </aside>
+        <div class="workspace">
+          <div class="section-head">
+            <h2>Script</h2>
+            <label class="file-button"
+              >Open text<input
+                id="tts-file"
+                type="file"
+                accept=".txt,.md,text/plain,text/markdown"
+            /></label>
+          </div>
+          <textarea
+            id="script"
+            placeholder="Write something worth hearing…"
+            spellcheck="true"
+            aria-label="Speech text"
+          ></textarea>
+          <div class="actions">
+            <span id="chars" class="hint">0 characters</span
+            ><button id="speak-run" class="primary">
+              Speak <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+          <div id="player" class="player" hidden>
+            <div class="section-head">
+              <span>Generated audio</span
+              ><button id="close-audio" class="quiet">Close</button>
+            </div>
+            <audio id="audio" controls preload="metadata"></audio>
+            <div class="actions">
+              <div>
+                <button id="rewind" class="quiet">−10 s</button
+                ><button id="forward" class="quiet">+10 s</button>
+              </div>
+              <a id="save-audio" class="button" download="speech.wav"
+                >Save WAV</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="listen" class="studio" hidden>
+        <aside>
+          <h2>Transcription</h2>
+          <label
+            >Model<select id="stt-model">
+              <option value="whistle">Whistle</option>
+              <option value="bark">Bark 3.0 · Base</option>
+              <option value="bark-plus">Bark 3.0 · Plus</option>
+              <option value="bark-clean">Bark 3.0 · Clean</option>
+            </select></label
+          >
+          <p id="stt-size" class="hint">17 MB · WASM · live updates</p>
+          <label
+            >Language<select id="stt-language">
+              <option value="">Detect</option>
+              <option value="en">English</option>
+              <option value="de">German</option>
+              <option value="fr">French</option>
+              <option value="es">Spanish</option>
+              <option value="it">Italian</option>
+              <option value="nl">Dutch</option>
+              <option value="pl">Polish</option>
+            </select></label
+          ><label
+            >Keywords<textarea
+              id="keywords"
+              rows="3"
+              placeholder="Names or phrases, one per line"
+            ></textarea>
+          </label>
+          <p class="hint">
+            Microphone audio stays in this page. Stop recording to flush the
+            final phrase.
+          </p>
+        </aside>
+        <div class="workspace">
+          <div class="capture">
+            <canvas id="wave" aria-label="Live microphone waveform"></canvas
+            ><button id="microphone" class="mic" aria-label="Start microphone">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8" />
+              </svg>
+            </button>
+            <p id="mic-label">Tap to record</p>
+          </div>
+          <label class="drop" id="drop"
+            >Or drop an audio file<span>WAV · MP3 · M4A · FLAC</span
+            ><input
+              id="audio-file"
+              type="file"
+              accept="audio/*,.wav,.mp3,.m4a,.flac"
+          /></label>
+          <div class="section-head">
+            <h2>Transcript</h2>
+            <button id="clear-transcript" class="quiet">Clear</button>
+          </div>
+          <textarea
+            id="transcript"
+            aria-label="Transcript"
+            placeholder="Your words appear here. Edit them whenever you like."
+          ></textarea>
+          <p id="pending" class="pending" aria-live="polite"></p>
+          <div class="actions">
+            <div>
+              <button id="copy-transcript">Copy</button
+              ><button id="save-transcript">Save .txt</button>
+            </div>
+            <button id="use-translation" class="primary">
+              Use in translation →
+            </button>
+          </div>
+        </div>
+      </section>
+      <section id="translate" class="studio" hidden>
+        <aside>
+          <h2>Translate request</h2>
+          <p class="hint">
+            Needle 3 prepares a structured tool call. It does not generate the
+            translated document.
+          </p>
+          <label>From<select id="from"></select></label
+          ><label>To<select id="to"></select></label
+          ><label
+            >Pre-prompt<textarea
+              id="prompt"
+              rows="11"
+              aria-label="Editable translation pre-prompt"
+            ></textarea></label
+          ><button id="reset-prompt" class="quiet">Reset from options</button>
+        </aside>
+        <div class="workspace">
+          <div class="section-head">
+            <h2>Document</h2>
+            <label class="file-button"
+              >Open .txt / .md<input
+                id="translation-file"
+                type="file"
+                accept=".txt,.md,text/plain,text/markdown"
+            /></label>
+          </div>
+          <textarea
+            id="document"
+            spellcheck="false"
+            placeholder="Paste or type multiline Markdown…"
+            aria-label="Translation source document"
+          ></textarea>
+          <div class="actions">
+            <span class="hint">Ctrl / ⌘ + Enter</span
+            ><button id="translate-run" class="primary">
+              Prepare request ↗
+            </button>
+          </div>
+          <div id="request-output" hidden>
+            <div class="section-head">
+              <h2>Tool call</h2>
+              <div>
+                <button id="copy-request">Copy</button
+                ><button id="save-request">Save JSON</button>
+              </div>
+            </div>
+            <pre id="request-json" tabindex="0"></pre>
+          </div>
+        </div>
+      </section>
+      <div class="status-bar" role="status">
+        <span id="status">Ready · nothing loaded</span
+        ><progress id="progress" hidden></progress
+        ><button id="cancel" hidden>Cancel</button>
+      </div>
+    </main>
+    <footer>
+      <span>speakingwasm</span
+      ><a href="https://github.com/CommanderTurtle/tts">View source on GitHub</a
+      ><a href="./LICENSE">AGPL-3.0</a>
+    </footer>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
