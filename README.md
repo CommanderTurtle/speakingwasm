@@ -16,7 +16,7 @@ For an entirely self-hosted deployment, run `bun run models` before building. Pa
 
 - **Speak:** Paradee 1.3 INT8 (8.5 MB, embedded voices) or full Kokoro 82M FP32 (326 MB plus the selected 522 KB voice). English, Spanish, French, Hindi, Italian and Portuguese text phonemization; all Kokoro voices are available with model-native phoneme input, including Japanese and Chinese. The pinned eSpeak/Misaki fallback runs locally. WAV playback, seeking and download.
 - **Listen:** Whistle (17 MB, seven languages, incremental transcription), or Bark 3.0 Base / Plus / Clean (685 MB INT8 each, English, phrase updates). Microphone waveform, streaming text, Copy, Save and transfer to the translation pane. WAV, MP3, M4A and FLAC decode incrementally through browser codecs, with a lazy FFmpeg WASM fallback for unsupported codecs. No file-size cutoff. Quiet-boundary segmentation bounds inference memory independently of recording length.
-- **Translate request:** Needle 3 extracts a `translate` tool call from an editable pre-prompt and a text/Markdown document. Source and target language controls, detection/all-language options, copy and JSON export. This pane prepares a request; Needle does not generate translated prose or execute a remote translator.
+- **Translate request:** Needle 3 selects the `translate` tool for the source and target you choose. The editable pre-prompt and document reference go to Needle; the page attaches your original text or Markdown unchanged to the accepted request. Detect and All languages are preserved as options for the recipient. Copy or export the JSON for a translator; Needle does not translate the document itself.
 
 ## Embed
 
