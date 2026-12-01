@@ -17,6 +17,9 @@
       },
     },
   },
+  "trustedDependencies": [
+    "protobufjs",
+  ],
   "packages": {
     "@echogarden/espeak-ng-emscripten": ["@echogarden/espeak-ng-emscripten@0.3.5", "", {}, "sha512-Izbkm7NWccwb//RKgOp1/0k21StKN1DFIn+K7GU1XN7n6pmSi4bsk/0tYUsgQbysC4GVyrVompNmLInU/BFE+A=="],
 
